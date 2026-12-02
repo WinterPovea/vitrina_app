@@ -15,25 +15,27 @@ void main() {
   group('ReviewTile', () {
     testWidgets('muestra autor, fecha formateada, calificación y comentario', (tester) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
+      try {
+        final review = Review(
+          id: 'r1',
+          specialistId: 's1',
+          rating: 4,
+          createdAt: DateTime(2026, 3, 15),
+          authorName: 'Sofía Méndez',
+          comment: 'Excelente servicio.',
+        );
 
-      final review = Review(
-        id: 'r1',
-        specialistId: 's1',
-        rating: 4,
-        createdAt: DateTime(2026, 3, 15),
-        authorName: 'Sofía Méndez',
-        comment: 'Excelente servicio.',
-      );
+        await tester.pumpWidget(
+          MaterialApp(home: Scaffold(body: ReviewTile(review: review))),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: ReviewTile(review: review))),
-      );
-
-      expect(find.text('Sofía Méndez'), findsOneWidget);
-      expect(find.text('15 de marzo de 2026'), findsOneWidget);
-      expect(find.text('Excelente servicio.'), findsOneWidget);
-      expect(find.bySemanticsLabel('Calificación 4 de 5'), findsOneWidget);
+        expect(find.text('Sofía Méndez'), findsOneWidget);
+        expect(find.text('15 de marzo de 2026'), findsOneWidget);
+        expect(find.text('Excelente servicio.'), findsOneWidget);
+        expect(find.bySemanticsLabel('Calificación 4 de 5'), findsOneWidget);
+      } finally {
+        semantics.dispose();
+      }
     });
 
     testWidgets('usa "Cliente" cuando authorName es nulo', (tester) async {
