@@ -65,8 +65,8 @@ class _SpecialistDetailView extends StatefulWidget {
 }
 
 class _SpecialistDetailViewState extends State<_SpecialistDetailView> {
-  Future<void> _refreshAll() {
-    return Future.wait([
+  Future<void> _refreshAll() async {
+    await Future.wait([
       context.read<SpecialistDetailViewModel>().load(),
       context.read<SpecialistServicesViewModel>().load(),
       context.read<ReviewListViewModel>().load(),

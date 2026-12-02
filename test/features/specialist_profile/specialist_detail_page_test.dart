@@ -120,6 +120,7 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('+ Agregar'));
       await tester.tap(find.text('+ Agregar'));
       await tester.pumpAndSettle();
       expect(find.text('Elegido'), findsOneWidget);
