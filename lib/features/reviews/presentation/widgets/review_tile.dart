@@ -50,6 +50,7 @@ class ReviewTile extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Semantics(
+                  container: true,
                   label: 'Calificación ${review.rating} de 5',
                   excludeSemantics: true,
                   child: Row(

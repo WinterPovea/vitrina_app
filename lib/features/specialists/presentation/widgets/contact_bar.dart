@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/config/brand.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/responsive_center.dart';
 
 /// Barra inferior fija del perfil: botón dividido de contacto directo (WhatsApp / Llamar)
 /// y acción principal para reservar turno.
@@ -39,31 +38,35 @@ class ContactBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: ResponsiveCenter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.screen,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                if (_hasWhatsApp || _hasPhone) ...[
-                  _SplitContactButton(
-                    showWhatsApp: _hasWhatsApp,
-                    showCall: _hasPhone,
-                    onWhatsApp: onWhatsApp,
-                    onCall: onCall,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSpacing.maxContentWidth),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screen,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  if (_hasWhatsApp || _hasPhone) ...[
+                    _SplitContactButton(
+                      showWhatsApp: _hasWhatsApp,
+                      showCall: _hasPhone,
+                      onWhatsApp: onWhatsApp,
+                      onCall: onCall,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  Expanded(
+                    child: AppButton(
+                      label: bookLabel,
+                      icon: Icons.calendar_today_outlined,
+                      onPressed: onBook,
+                    ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
                 ],
-                Expanded(
-                  child: AppButton(
-                    label: bookLabel,
-                    icon: Icons.calendar_today_outlined,
-                    onPressed: onBook,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

@@ -14,6 +14,9 @@ class MockReviewRepository extends Mock implements ReviewRepository {}
 void main() {
   group('ReviewTile', () {
     testWidgets('muestra autor, fecha formateada, calificación y comentario', (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
+
       final review = Review(
         id: 'r1',
         specialistId: 's1',
