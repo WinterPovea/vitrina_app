@@ -14,18 +14,55 @@ import '../viewmodels/specialist_list_view_model.dart';
 class SpecialistsPage extends StatelessWidget {
   const SpecialistsPage({super.key});
 
+  static const double _tabHeight = 44;
+  static const double _capsulePadding = 4;
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Especialistas y servicios'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Por especialistas'),
-              Tab(text: 'Por servicios'),
-            ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(_tabHeight + _capsulePadding * 2 + AppSpacing.sm),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.sm),
+              child: Container(
+                padding: const EdgeInsets.all(_capsulePadding),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
+                ),
+                child: TabBar(
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  splashBorderRadius: BorderRadius.circular(AppSpacing.radiusInput - _capsulePadding),
+                  labelColor: scheme.primary,
+                  unselectedLabelColor: scheme.onSurfaceVariant,
+                  labelStyle: theme.textTheme.labelLarge,
+                  unselectedLabelStyle: theme.textTheme.labelLarge,
+                  indicator: BoxDecoration(
+                    color: scheme.surface,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusInput - _capsulePadding),
+                    boxShadow: [
+                      BoxShadow(
+                        color: scheme.shadow.withValues(alpha: 0.08),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  tabs: const [
+                    _CapsuleTab(icon: Icons.groups_outlined, label: 'Por especialistas', height: _tabHeight),
+                    _CapsuleTab(icon: Icons.grid_view_outlined, label: 'Por servicios', height: _tabHeight),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         body: const SafeArea(
@@ -36,6 +73,29 @@ class SpecialistsPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CapsuleTab extends StatelessWidget {
+  const _CapsuleTab({required this.icon, required this.label, required this.height});
+
+  final IconData icon;
+  final String label;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tab(
+      height: height,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: AppSpacing.xs + 2),
+          Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+        ],
       ),
     );
   }

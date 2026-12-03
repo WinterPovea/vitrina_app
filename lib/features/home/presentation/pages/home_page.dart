@@ -6,6 +6,7 @@ import '../../../../core/config/brand.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/async_state_view.dart';
+import '../../../../shared/widgets/avatar_image.dart';
 import '../../../../shared/widgets/responsive_center.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/service_card.dart';
@@ -53,8 +54,28 @@ class _HomeView extends StatelessWidget {
     final org = vm.organization;
     final currencySymbol = _symbol(org?.currency ?? 'USD');
 
+    final theme = Theme.of(context);
+    final headerName = org?.name ?? Brand.appName;
+
     return Scaffold(
-      appBar: AppBar(title: const Text(Brand.appName)),
+      appBar: AppBar(
+        titleSpacing: AppSpacing.screen,
+        title: Row(
+          children: [
+            // AvatarImage usa logoUrl si existe; si no, muestra la inicial de la organización.
+            AvatarImage(name: headerName, url: org?.logoUrl, radius: 18),
+            const SizedBox(width: AppSpacing.sm + 4),
+            Expanded(
+              child: Text(
+                headerName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineSmall?.copyWith(color: theme.colorScheme.primary),
+              ),
+            ),
+          ],
+        ),
+      ),
       body: SafeArea(
         child: AsyncStateView(
           status: vm.status,
@@ -82,7 +103,7 @@ class _HomeView extends StatelessWidget {
                   if (vm.categories.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.lg),
                     const SectionHeader(title: 'Categorías'),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: AppSpacing.sm),
                     CategoryChipRow(
                       categories: vm.categories,
                       onCategoryTap: (_) => context.go(AppRoutes.specialists),

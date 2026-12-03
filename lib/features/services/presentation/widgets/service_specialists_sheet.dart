@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/async_state_view.dart';
 import '../../../../shared/widgets/specialist_card.dart';
 import '../../../specialists/domain/repositories/specialist_repository.dart';
@@ -46,16 +47,62 @@ class _SheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final vm = context.watch<ServiceSpecialistsViewModel>();
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.6,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Indicador de arrastre (decorativo).
+          Center(
+            child: ExcludeSemantics(
+              child: Container(
+                margin: const EdgeInsets.only(top: AppSpacing.md - 4),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: scheme.outline,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, AppSpacing.md),
-            child: Text(service.name, style: theme.textTheme.titleLarge),
+                AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(service.name, style: theme.textTheme.titleLarge),
+                ),
+                const SizedBox(height: AppSpacing.xs + 2),
+                Row(
+                  children: [
+                    Icon(Icons.schedule, size: 16, color: scheme.onSurfaceVariant),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      Formatters.duration(service.durationMinutes),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    const Spacer(),
+                    Text(
+                      Formatters.price(service.price),
+                      style: theme.textTheme.headlineSmall?.copyWith(color: scheme.primary),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Divider(height: 1, color: scheme.outlineVariant),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Especialistas que ofrecen este servicio',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: AsyncStateView(
