@@ -27,4 +27,21 @@ class SpecialistRepositoryImpl implements SpecialistRepository {
         final row = await _api.client.from(_view).select().eq('id', id).single();
         return SpecialistModel.fromJson(row);
       });
+
+  @override
+  Future<List<Specialist>> getSpecialistsByService(String serviceId) => _api.guard(() async {
+        final links = await _api.client
+            .from('specialist_services')
+            .select('specialist_id')
+            .eq('service_id', serviceId);
+        final ids = links.map((r) => r['specialist_id'] as String).toList();
+        if (ids.isEmpty) return <Specialist>[];
+        final rows = await _api.client
+            .from(_view)
+            .select()
+            .inFilter('id', ids)
+            .eq('is_active', true)
+            .order('display_name');
+        return rows.map<Specialist>(SpecialistModel.fromJson).toList();
+      });
 }

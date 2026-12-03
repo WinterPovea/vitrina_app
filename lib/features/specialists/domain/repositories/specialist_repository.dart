@@ -5,4 +5,6 @@ abstract class SpecialistRepository {
   Future<List<Specialist>> getSpecialists({String? query});
 
   Future<Specialist> getSpecialist(String id);
+
+  Future<List<Specialist>> getSpecialistsByService(String serviceId);
 }
