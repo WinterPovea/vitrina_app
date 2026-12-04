@@ -54,18 +54,15 @@ class _SignInPageState extends State<SignInPage> {
                   children: [
                     const SizedBox(height: AppSpacing.xl),
                     Center(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                        child: Image.asset(
-                          Brand.logoAsset,
-                          height: 150,
-                          fit: BoxFit.contain,
-                          semanticLabel: 'Logo de ${Brand.appName}',
-                          errorBuilder: (_, __, ___) => Text(
-                            Brand.appName,
-                            style: theme.textTheme.displayLarge,
-                            textAlign: TextAlign.center,
-                          ),
+                      child: Image.asset(
+                        Brand.logoAsset,
+                        height: 140,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'Logo de ${Brand.appName}',
+                        errorBuilder: (_, __, ___) => Text(
+                          Brand.appName,
+                          style: theme.textTheme.displayLarge,
+                          textAlign: TextAlign.center,
                         ),
                       ),
                     ),

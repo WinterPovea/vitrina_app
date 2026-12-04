@@ -67,15 +67,12 @@ class _HomeView extends StatelessWidget {
             if (logoUrl != null && logoUrl.isNotEmpty)
               AvatarImage(name: headerName, url: logoUrl, radius: 18)
             else
-              ClipOval(
-                child: Image.asset(
-                  Brand.logoAsset,
-                  width: 36,
-                  height: 36,
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
-                  errorBuilder: (_, __, ___) => AvatarImage(name: headerName, radius: 18),
-                ),
+              Image.asset(
+                Brand.logoAsset,
+                height: 34,
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+                errorBuilder: (_, __, ___) => AvatarImage(name: headerName, radius: 18),
               ),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
