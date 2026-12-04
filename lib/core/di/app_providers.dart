@@ -19,6 +19,8 @@ import '../../features/services/data/repositories/service_repository_impl.dart';
 import '../../features/services/domain/repositories/service_repository.dart';
 import '../../features/specialists/data/repositories/specialist_repository_impl.dart';
 import '../../features/specialists/domain/repositories/specialist_repository.dart';
+import '../../features/staff/data/repositories/staff_repository_impl.dart';
+import '../../features/staff/domain/repositories/staff_repository.dart';
 import '../config/app_config.dart';
 import '../network/api_service.dart';
 
@@ -40,6 +42,7 @@ List<SingleChildWidget> buildAppProviders() => [
       Provider<AppointmentRepository>(create: (c) => AppointmentRepositoryImpl(c.read<ApiService>())),
       Provider<ReviewRepository>(create: (c) => ReviewRepositoryImpl(c.read<ApiService>())),
       Provider<ProfileRepository>(create: (c) => ProfileRepositoryImpl(c.read<ApiService>())),
+      Provider<StaffRepository>(create: (c) => StaffRepositoryImpl(c.read<ApiService>())),
 
       // Casos de uso
       Provider<BookAppointmentUseCase>(

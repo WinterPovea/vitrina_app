@@ -18,6 +18,10 @@ import '../../features/specialists/domain/repositories/specialist_repository.dar
 import '../../features/specialists/presentation/pages/specialist_detail_page.dart';
 import '../../features/specialists/presentation/pages/specialists_page.dart';
 import '../../features/specialists/presentation/viewmodels/specialist_list_view_model.dart';
+import '../../features/staff/presentation/pages/staff_agenda_page.dart';
+import '../../features/staff/presentation/pages/staff_profile_page.dart';
+import '../../features/staff/presentation/pages/staff_schedule_page.dart';
+import '../../features/staff/presentation/pages/staff_services_page.dart';
 import '../../features/staff/presentation/pages/staff_shell.dart';
 import '../../shared/widgets/placeholder_page.dart';
 import 'app_routes.dart';
@@ -93,37 +97,25 @@ GoRouter createAppRouter(AuthViewModel auth, SessionRoleViewModel sessionRole) {
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.staffHome,
-              builder: (_, __) => const PlaceholderPage(
-                title: 'Agenda',
-                todo: ['Turnos de hoy, próximos e historial (Fase 2)'],
-              ),
+              builder: (_, __) => const StaffAgendaPage(),
             ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.staffServices,
-              builder: (_, __) => const PlaceholderPage(
-                title: 'Mis servicios',
-                todo: ['Catálogo ofrecido y precio propio (Fase 2)'],
-              ),
+              builder: (_, __) => const StaffServicesPage(),
             ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.staffSchedule,
-              builder: (_, __) => const PlaceholderPage(
-                title: 'Mi horario',
-                todo: ['Rangos horarios por día de la semana (Fase 2)'],
-              ),
+              builder: (_, __) => const StaffSchedulePage(),
             ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.staffProfile,
-              builder: (_, __) => const PlaceholderPage(
-                title: 'Mi perfil',
-                todo: ['Edición de perfil profesional y cierre de sesión (Fase 2)'],
-              ),
+              builder: (_, __) => const StaffProfilePage(),
             ),
           ]),
         ],
