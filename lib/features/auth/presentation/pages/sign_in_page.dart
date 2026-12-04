@@ -53,8 +53,20 @@ class _SignInPageState extends State<SignInPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: AppSpacing.xl),
-                    Text(Brand.appName, style: theme.textTheme.displayLarge, textAlign: TextAlign.center),
-                    const SizedBox(height: AppSpacing.sm),
+                    Center(
+                      child: Image.asset(
+                        Brand.logoAsset,
+                        height: 140,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'Logo de ${Brand.appName}',
+                        errorBuilder: (_, __, ___) => Text(
+                          Brand.appName,
+                          style: theme.textTheme.displayLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     Text('Inicia sesión para continuar',
                         style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         textAlign: TextAlign.center),
