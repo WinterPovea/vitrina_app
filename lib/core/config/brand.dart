@@ -7,6 +7,7 @@ class Brand {
   const Brand._();
 
   static const String appName = 'Vitrina';
+  static const String logoAsset = 'assets/branding/valmer_logo.jpg';
 
   static const Color primary = Color(0xFF6D1A36); // Deep Burgundy
   static const Color secondary = Color(0xFFE8C8C4); // Powder Rose

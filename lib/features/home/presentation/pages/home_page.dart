@@ -56,14 +56,27 @@ class _HomeView extends StatelessWidget {
 
     final theme = Theme.of(context);
     final headerName = org?.name ?? Brand.appName;
+    final logoUrl = org?.logoUrl?.trim();
 
     return Scaffold(
       appBar: AppBar(
         titleSpacing: AppSpacing.screen,
         title: Row(
           children: [
-            // AvatarImage usa logoUrl si existe; si no, muestra la inicial de la organización.
-            AvatarImage(name: headerName, url: org?.logoUrl, radius: 18),
+            // Usa logoUrl remoto si existe; si no, muestra el logo local de la marca con respaldo a inicial.
+            if (logoUrl != null && logoUrl.isNotEmpty)
+              AvatarImage(name: headerName, url: logoUrl, radius: 18)
+            else
+              ClipOval(
+                child: Image.asset(
+                  Brand.logoAsset,
+                  width: 36,
+                  height: 36,
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, __, ___) => AvatarImage(name: headerName, radius: 18),
+                ),
+              ),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: Text(
