@@ -7,6 +7,7 @@ import 'core/di/app_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'features/profile/presentation/viewmodels/session_role_view_model.dart';
 
 class VitrinaApp extends StatelessWidget {
   const VitrinaApp({super.key});
@@ -30,7 +31,10 @@ class _AppViewState extends State<_AppView> {
   @override
   void initState() {
     super.initState();
-    _router = createAppRouter(context.read<AuthViewModel>());
+    _router = createAppRouter(
+      context.read<AuthViewModel>(),
+      context.read<SessionRoleViewModel>(),
+    );
   }
 
   @override

@@ -10,6 +10,9 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/viewmodels/auth_view_model.dart';
 import '../../features/organization/data/repositories/organization_repository_impl.dart';
 import '../../features/organization/domain/repositories/organization_repository.dart';
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
+import '../../features/profile/presentation/viewmodels/session_role_view_model.dart';
 import '../../features/reviews/data/repositories/review_repository_impl.dart';
 import '../../features/reviews/domain/repositories/review_repository.dart';
 import '../../features/services/data/repositories/service_repository_impl.dart';
@@ -36,14 +39,21 @@ List<SingleChildWidget> buildAppProviders() => [
       Provider<ServiceRepository>(create: (c) => ServiceRepositoryImpl(c.read<ApiService>())),
       Provider<AppointmentRepository>(create: (c) => AppointmentRepositoryImpl(c.read<ApiService>())),
       Provider<ReviewRepository>(create: (c) => ReviewRepositoryImpl(c.read<ApiService>())),
+      Provider<ProfileRepository>(create: (c) => ProfileRepositoryImpl(c.read<ApiService>())),
 
       // Casos de uso
       Provider<BookAppointmentUseCase>(
         create: (c) => BookAppointmentUseCase(c.read<AppointmentRepository>()),
       ),
 
-      // Estado global: sesión
+      // Estado global: sesión y rol
       ChangeNotifierProvider<AuthViewModel>(
         create: (c) => AuthViewModel(c.read<AuthRepository>()),
+      ),
+      ChangeNotifierProxyProvider<AuthViewModel, SessionRoleViewModel>(
+        lazy: false,
+        create: (c) => SessionRoleViewModel(c.read<ProfileRepository>()),
+        update: (_, auth, sessionRole) =>
+            sessionRole!..syncWithAuth(auth.user?.id),
       ),
     ];
