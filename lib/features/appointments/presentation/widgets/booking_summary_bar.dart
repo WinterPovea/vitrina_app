@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/config/brand.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -30,68 +29,81 @@ class BookingSummaryBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.surface,
-        border: const Border(
-          top: BorderSide(color: Brand.secondary),
+        border: Border(
+          top: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (service != null || slot != null) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSpacing.maxContentWidth),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                AppSpacing.md,
+                AppSpacing.screen,
+                AppSpacing.md,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Column(
+                  if (service != null || slot != null) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (service != null)
-                          Text(
-                            service!.name,
-                            style: textTheme.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (service != null)
+                                Text(
+                                  service!.name,
+                                  style: textTheme.titleMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              if (slot != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  Formatters.dateLong(slot!.start),
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                        if (slot != null) ...[
-                          const SizedBox(height: 2),
+                        ),
+                        if (service != null) ...[
+                          const SizedBox(width: AppSpacing.md),
                           Text(
-                            Formatters.dateLong(slot!.start),
-                            style: textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                            Formatters.price(service!.price, symbol: currencySymbol),
+                            style: textTheme.titleMedium?.copyWith(
+                              color: scheme.primary,
                             ),
                           ),
                         ],
                       ],
                     ),
-                  ),
-                  if (service != null) ...[
-                    const SizedBox(width: 12),
-                    Text(
-                      Formatters.price(service!.price, symbol: currencySymbol),
-                      style: textTheme.titleMedium?.copyWith(
-                        color: scheme.primary,
-                      ),
-                    ),
+                    const SizedBox(height: AppSpacing.md),
                   ],
+                  AppButton(
+                    label: 'Confirmar turno',
+                    icon: Icons.check_circle_outline,
+                    isLoading: isSubmitting,
+                    onPressed: canSubmit ? onConfirm : null,
+                  ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            AppButton(
-              label: 'Confirmar turno',
-              icon: Icons.check_circle_outline,
-              isLoading: isSubmitting,
-              onPressed: canSubmit ? onConfirm : null,
             ),
-          ],
+          ),
         ),
       ),
     );

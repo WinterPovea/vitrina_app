@@ -1,5 +1,3 @@
-
-
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/state/base_view_model.dart';
 import '../../../services/domain/entities/service.dart';
@@ -14,25 +12,30 @@ class BookingViewModel extends BaseViewModel {
     required AppointmentRepository appointmentRepository,
     required BookAppointmentUseCase bookAppointmentUseCase,
     required this.specialistId,
-    this.initialServiceId,
+    String? preselectedServiceId,
+    String? initialServiceId,
+    DateTime Function()? now,
   })  : _serviceRepository = serviceRepository,
         _appointmentRepository = appointmentRepository,
-        _bookAppointmentUseCase = bookAppointmentUseCase;
+        _bookAppointmentUseCase = bookAppointmentUseCase,
+        preselectedServiceId = preselectedServiceId ?? initialServiceId,
+        _now = now ?? DateTime.now;
 
   final ServiceRepository _serviceRepository;
   final AppointmentRepository _appointmentRepository;
   final BookAppointmentUseCase _bookAppointmentUseCase;
+  final DateTime Function() _now;
 
   final String specialistId;
-  final String? initialServiceId;
+  final String? preselectedServiceId;
 
   static const int daysCount = 14;
 
   List<Service> _services = const [];
   Service? _selectedService;
 
-  late final List<DateTime> _availableDates = _buildDates();
-  late DateTime _selectedDate = _availableDates.first;
+  late final List<DateTime> _days = _buildDates(_now());
+  late DateTime _selectedDate = _days.first;
 
   ViewStatus _slotsStatus = ViewStatus.idle;
   AppException? _slotsError;
@@ -41,40 +44,44 @@ class BookingViewModel extends BaseViewModel {
 
   String _notes = '';
   bool _isSubmitting = false;
+  AppException? _submitError;
   int _slotsRequestId = 0;
 
   List<Service> get services => _services;
   Service? get selectedService => _selectedService;
 
-  List<DateTime> get availableDates => _availableDates;
+  List<DateTime> get days => _days;
+  List<DateTime> get availableDates => _days;
   DateTime get selectedDate => _selectedDate;
 
   ViewStatus get slotsStatus => _slotsStatus;
   AppException? get slotsError => _slotsError;
-  String get slotsErrorMessage => _slotsError?.message ?? 'No se pudieron cargar los horarios.';
+  String get slotsErrorMessage =>
+      _slotsError?.message ?? 'No se pudieron cargar los horarios.';
   bool get canRetrySlots => _slotsError?.isRetryable ?? true;
   List<TimeSlot> get slots => _slots;
   TimeSlot? get selectedSlot => _selectedSlot;
 
   String get notes => _notes;
   bool get isSubmitting => _isSubmitting;
+  AppException? get submitError => _submitError;
 
   bool get canSubmit =>
       !_isSubmitting && _selectedService != null && _selectedSlot != null;
 
-  static List<DateTime> _buildDates() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+  static List<DateTime> _buildDates(DateTime reference) {
+    final today = DateTime(reference.year, reference.month, reference.day);
     return List.generate(daysCount, (i) => today.add(Duration(days: i)));
   }
 
-  Future<void> loadInitial() async {
+  Future<void> load() async {
     setLoading();
     _selectedService = null;
     _selectedSlot = null;
     _slots = const [];
     _slotsStatus = ViewStatus.idle;
     _slotsError = null;
+    _submitError = null;
 
     try {
       final list = await _serviceRepository.getServicesBySpecialist(specialistId);
@@ -86,9 +93,9 @@ class BookingViewModel extends BaseViewModel {
       }
 
       Service? preselected;
-      if (initialServiceId != null && initialServiceId!.isNotEmpty) {
+      if (preselectedServiceId != null && preselectedServiceId!.isNotEmpty) {
         for (final item in list) {
-          if (item.id == initialServiceId) {
+          if (item.id == preselectedServiceId) {
             preselected = item;
             break;
           }
@@ -107,10 +114,13 @@ class BookingViewModel extends BaseViewModel {
     }
   }
 
+  Future<void> loadInitial() => load();
+
   Future<void> selectService(Service service) async {
     final isSame = _selectedService?.id == service.id;
     _selectedService = service;
     _selectedSlot = null;
+    _submitError = null;
     if (!isSame) {
       notifyListeners();
     }
@@ -121,14 +131,16 @@ class BookingViewModel extends BaseViewModel {
     final normalized = DateTime(date.year, date.month, date.day);
     _selectedDate = normalized;
     _selectedSlot = null;
+    _submitError = null;
     notifyListeners();
     await _loadSlots();
   }
 
   Future<void> retrySlots() => _loadSlots();
 
-  void selectSlot(TimeSlot slot) {
+  void selectSlot(TimeSlot? slot) {
     _selectedSlot = slot;
+    _submitError = null;
     notifyListeners();
   }
 
@@ -168,42 +180,49 @@ class BookingViewModel extends BaseViewModel {
     }
   }
 
-  /// Devuelve `null` si la reserva se completó con éxito, o un mensaje de error
-  /// si falló (incluyendo el conflicto `23P01` / `AppErrorType.conflict`).
-  Future<String?> submitBooking() async {
+  /// Confirma la reserva delegando reglas de negocio en [BookAppointmentUseCase].
+  /// Devuelve el [Appointment] creado o `null` si ocurre un error (expuesto en [submitError]).
+  Future<Appointment?> confirm({String? notes}) async {
     if (_isSubmitting) return null;
 
-    final service = _selectedService;
-    if (service == null) {
-      return 'Elige un servicio para tu turno.';
-    }
-
     _isSubmitting = true;
+    _submitError = null;
     notifyListeners();
 
+    var reloadAfterConflict = false;
+
     try {
-      await _bookAppointmentUseCase.call(
+      final service = _selectedService;
+      if (service == null) {
+        throw const AppException(
+          AppErrorType.validation,
+          'Elige un servicio para tu turno.',
+        );
+      }
+
+      final created = await _bookAppointmentUseCase.call(
         specialistId: specialistId,
         serviceId: service.id,
         slot: _selectedSlot,
-        notes: _notes,
+        notes: notes ?? _notes,
+        now: _now(),
       );
-      _isSubmitting = false;
-      notifyListeners();
-      return null;
+      return created;
     } catch (e) {
       final appError = AppException.from(e);
-      _isSubmitting = false;
+      _submitError = appError;
 
       if (appError.type == AppErrorType.conflict) {
         _selectedSlot = null;
-        notifyListeners();
-        await _loadSlots();
-        return appError.message;
+        reloadAfterConflict = true;
       }
-
+      return null;
+    } finally {
+      _isSubmitting = false;
       notifyListeners();
-      return appError.message;
+      if (reloadAfterConflict) {
+        await _loadSlots();
+      }
     }
   }
 }

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/async_state_view.dart';
+import '../../../../shared/widgets/responsive_center.dart';
+import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/service_card.dart';
 import '../../../services/domain/repositories/service_repository.dart';
 import '../../domain/repositories/appointment_repository.dart';
@@ -27,13 +30,13 @@ class BookingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<BookingViewModel>(
-      create: (context) => BookingViewModel(
-        serviceRepository: context.read<ServiceRepository>(),
-        appointmentRepository: context.read<AppointmentRepository>(),
-        bookAppointmentUseCase: context.read<BookAppointmentUseCase>(),
+      create: (c) => BookingViewModel(
+        serviceRepository: c.read<ServiceRepository>(),
+        appointmentRepository: c.read<AppointmentRepository>(),
+        bookAppointmentUseCase: c.read<BookAppointmentUseCase>(),
         specialistId: specialistId,
-        initialServiceId: serviceId,
-      )..loadInitial(),
+        preselectedServiceId: serviceId,
+      )..load(),
       child: const _BookingView(),
     );
   }
@@ -56,18 +59,17 @@ class _BookingViewState extends State<_BookingView> {
   }
 
   Future<void> _handleConfirm(BookingViewModel vm) async {
-    vm.updateNotes(_notesController.text);
-    final errorMessage = await vm.submitBooking();
+    final appt = await vm.confirm(notes: _notesController.text);
     if (!mounted) return;
 
-    if (errorMessage == null) {
+    if (appt != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Turno reservado con éxito.')),
+        const SnackBar(content: Text('Turno reservado')),
       );
-      Navigator.of(context).pushReplacementNamed(AppRoutes.appointmentsRefreshed());
-    } else {
+      context.go(AppRoutes.appointmentsRefreshed());
+    } else if (vm.submitError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage)),
+        SnackBar(content: Text(vm.submitError!.message)),
       );
     }
   }
@@ -75,6 +77,7 @@ class _BookingViewState extends State<_BookingView> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<BookingViewModel>();
+    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -88,62 +91,91 @@ class _BookingViewState extends State<_BookingView> {
         canSubmit: vm.canSubmit,
         onConfirm: () => _handleConfirm(vm),
       ),
-      body: AsyncStateView(
-        status: vm.status,
-        errorMessage: vm.errorMessage,
-        canRetry: vm.canRetry,
-        onRetry: vm.loadInitial,
-        emptyMessage: 'Este especialista no tiene servicios disponibles por ahora.',
-        emptyIcon: Icons.content_cut_outlined,
-        dataBuilder: (_) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            Text('Elige un servicio', style: textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            ...vm.services.map(
-              (service) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ServiceCard(
-                  service: service,
-                  selected: vm.selectedService?.id == service.id,
-                  onSelect: () => vm.selectService(service),
-                ),
+      body: SafeArea(
+        child: ResponsiveCenter(
+          child: AsyncStateView(
+            status: vm.status,
+            errorMessage: vm.errorMessage,
+            canRetry: vm.canRetry,
+            onRetry: vm.load,
+            emptyMessage: 'Este especialista aún no ofrece servicios.',
+            emptyIcon: Icons.design_services_outlined,
+            dataBuilder: (_) => ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                AppSpacing.md,
+                AppSpacing.screen,
+                AppSpacing.xl,
               ),
+              children: [
+                const SectionHeader(title: '1. Servicio'),
+                const SizedBox(height: AppSpacing.md),
+                for (var i = 0; i < vm.services.length; i++) ...[
+                  if (i > 0) const SizedBox(height: AppSpacing.sm),
+                  ServiceCard(
+                    service: vm.services[i],
+                    selected: vm.selectedService?.id == vm.services[i].id,
+                    onSelect: () => vm.selectService(vm.services[i]),
+                  ),
+                ],
+                if (vm.selectedService != null) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  const SectionHeader(title: '2. Fecha'),
+                  const SizedBox(height: AppSpacing.md),
+                  BookingDateStrip(
+                    dates: vm.days,
+                    selectedDate: vm.selectedDate,
+                    onSelectDate: vm.selectDate,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  const SectionHeader(title: '3. Hora'),
+                  const SizedBox(height: AppSpacing.md),
+                  BookingSlotGrid(
+                    status: vm.slotsStatus,
+                    slots: vm.slots,
+                    selectedSlot: vm.selectedSlot,
+                    onSelectSlot: vm.selectSlot,
+                    errorMessage: vm.slotsErrorMessage,
+                    canRetry: vm.canRetrySlots,
+                    onRetry: vm.retrySlots,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  const SectionHeader(title: '4. Notas (opcional)'),
+                  const SizedBox(height: AppSpacing.md),
+                  AppTextField(
+                    label: 'Indicaciones adicionales para tu turno',
+                    controller: _notesController,
+                    maxLines: 3,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) {
+                      if (vm.canSubmit) {
+                        _handleConfirm(vm);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _notesController,
+                    builder: (_, value, __) {
+                      final count = value.text.trim().length;
+                      final exceeded = count > BookAppointmentUseCase.maxNotesLength;
+                      return Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '$count/${BookAppointmentUseCase.maxNotesLength}',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: exceeded
+                                ? scheme.error
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: AppSpacing.lg),
-            Text('Selecciona fecha', style: textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            BookingDateStrip(
-              dates: vm.availableDates,
-              selectedDate: vm.selectedDate,
-              onSelectDate: vm.selectDate,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text('Horarios disponibles', style: textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            BookingSlotGrid(
-              status: vm.slotsStatus,
-              slots: vm.slots,
-              selectedSlot: vm.selectedSlot,
-              onSelectSlot: vm.selectSlot,
-              errorMessage: vm.slotsErrorMessage,
-              canRetry: vm.canRetrySlots,
-              onRetry: vm.retrySlots,
-              hasSelectedService: vm.selectedService != null,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppTextField(
-              label: 'Notas adicionales (opcional)',
-              controller: _notesController,
-              maxLines: 3,
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) {
-                if (vm.canSubmit) {
-                  _handleConfirm(vm);
-                }
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
