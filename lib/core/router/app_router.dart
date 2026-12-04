@@ -2,7 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/admin/presentation/pages/admin_account_page.dart';
+import '../../features/admin/presentation/pages/admin_appointments_page.dart';
+import '../../features/admin/presentation/pages/admin_catalog_page.dart';
 import '../../features/admin/presentation/pages/admin_shell.dart';
+import '../../features/admin/presentation/pages/admin_specialists_page.dart';
 import '../../features/appointments/presentation/pages/appointments_page.dart';
 import '../../features/appointments/presentation/pages/booking_page.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
@@ -23,7 +27,6 @@ import '../../features/staff/presentation/pages/staff_profile_page.dart';
 import '../../features/staff/presentation/pages/staff_schedule_page.dart';
 import '../../features/staff/presentation/pages/staff_services_page.dart';
 import '../../features/staff/presentation/pages/staff_shell.dart';
-import '../../shared/widgets/placeholder_page.dart';
 import 'app_routes.dart';
 import 'role_redirect.dart';
 
@@ -128,37 +131,25 @@ GoRouter createAppRouter(AuthViewModel auth, SessionRoleViewModel sessionRole) {
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.adminHome,
-              builder: (_, __) => const PlaceholderPage(
-                title: 'Especialistas',
-                todo: ['Alta por correo, edición y activar/desactivar (Fase 3)'],
-              ),
+              builder: (_, __) => const AdminSpecialistsPage(),
             ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.adminServices,
-              builder: (_, __) => const PlaceholderPage(
-                title: 'Servicios y categorías',
-                todo: ['Gestión del catálogo de la organización (Fase 3)'],
-              ),
+              builder: (_, __) => const AdminCatalogPage(),
             ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.adminAppointments,
-              builder: (_, __) => const PlaceholderPage(
-                title: 'Turnos',
-                todo: ['Listado de turnos de la organización (Fase 3)'],
-              ),
+              builder: (_, __) => const AdminAppointmentsPage(),
             ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.adminAccount,
-              builder: (_, __) => const PlaceholderPage(
-                title: 'Cuenta',
-                todo: ['Datos de cuenta y cierre de sesión (Fase 3)'],
-              ),
+              builder: (_, __) => const AdminAccountPage(),
             ),
           ]),
         ],

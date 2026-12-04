@@ -2,6 +2,8 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/admin/data/repositories/admin_repository_impl.dart';
+import '../../features/admin/domain/repositories/admin_repository.dart';
 import '../../features/appointments/data/repositories/appointment_repository_impl.dart';
 import '../../features/appointments/domain/repositories/appointment_repository.dart';
 import '../../features/appointments/domain/usecases/book_appointment_use_case.dart';
@@ -43,6 +45,9 @@ List<SingleChildWidget> buildAppProviders() => [
       Provider<ReviewRepository>(create: (c) => ReviewRepositoryImpl(c.read<ApiService>())),
       Provider<ProfileRepository>(create: (c) => ProfileRepositoryImpl(c.read<ApiService>())),
       Provider<StaffRepository>(create: (c) => StaffRepositoryImpl(c.read<ApiService>())),
+      Provider<AdminRepository>(
+        create: (c) => AdminRepositoryImpl(c.read<ApiService>(), AppConfig.organizationId),
+      ),
 
       // Casos de uso
       Provider<BookAppointmentUseCase>(
