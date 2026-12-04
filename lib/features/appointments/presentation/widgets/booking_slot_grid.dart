@@ -16,7 +16,6 @@ class BookingSlotGrid extends StatelessWidget {
     this.errorMessage,
     this.canRetry = true,
     this.onRetry,
-    this.hasSelectedService = true,
   });
 
   final ViewStatus status;
@@ -26,31 +25,17 @@ class BookingSlotGrid extends StatelessWidget {
   final String? errorMessage;
   final bool canRetry;
   final VoidCallback? onRetry;
-  final bool hasSelectedService;
 
   bool _isSameSlot(TimeSlot a, TimeSlot b) => a.start == b.start;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-
-    if (!hasSelectedService) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Text(
-          'Selecciona un servicio para ver los horarios disponibles.',
-          style: textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-        ),
-      );
-    }
-
     return AsyncStateView(
       status: status,
       errorMessage: errorMessage,
       canRetry: canRetry,
       onRetry: onRetry,
-      emptyMessage: 'No hay horarios disponibles para esta fecha.',
+      emptyMessage: 'No hay horarios libres este día. Prueba con otra fecha.',
       emptyIcon: Icons.event_busy_outlined,
       dataBuilder: (_) => Wrap(
         spacing: 8,
@@ -59,10 +44,10 @@ class BookingSlotGrid extends StatelessWidget {
           final isSelected =
               selectedSlot != null && _isSameSlot(selectedSlot!, slot);
           return TimeSlotChip(
-            label: Formatters.time(slot.start),
-            selected: isSelected,
-            onTap: () => onSelectSlot(slot),
-          );
+                            label: Formatters.time(slot.start),
+                            selected: isSelected,
+                            onTap: () => onSelectSlot(slot),
+                          );
         }).toList(),
       ),
     );
