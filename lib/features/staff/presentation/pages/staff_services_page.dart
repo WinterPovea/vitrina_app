@@ -62,72 +62,10 @@ class _StaffServicesViewState extends State<_StaffServicesView> {
     StaffServicesViewModel vm,
     StaffServiceItem item,
   ) async {
-    final controller = TextEditingController(
-      text: item.priceOverride?.toStringAsFixed(2) ?? '',
-    );
-    final formKey = GlobalKey<FormState>();
-
     final action = await showDialog<_PriceDialogResult>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Precio propio · ${item.service.name}'),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Precio base del catálogo: ${Formatters.price(item.service.price)}. '
-                'Déjalo vacío para usar el precio base.',
-                style: Theme.of(dialogContext).textTheme.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: 'Precio propio (opcional)',
-                controller: controller,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) return null;
-                  final parsed = double.tryParse(text.replaceAll(',', '.'));
-                  if (parsed == null || parsed < 0) {
-                    return 'Ingresa un monto válido (≥ 0)';
-                  }
-                  return null;
-                },
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancelar'),
-          ),
-          if (item.priceOverride != null)
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext)
-                  .pop(const _PriceDialogResult(price: null)),
-              child: const Text('Usar base'),
-            ),
-          FilledButton(
-            onPressed: () {
-              if (!formKey.currentState!.validate()) return;
-              final raw = controller.text.trim();
-              final parsed = raw.isEmpty
-                  ? null
-                  : double.parse(raw.replaceAll(',', '.'));
-              Navigator.of(dialogContext)
-                  .pop(_PriceDialogResult(price: parsed));
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
+      builder: (_) => _PriceOverrideDialog(item: item),
     );
-    controller.dispose();
 
     if (action == null || !mounted) return;
 
@@ -284,6 +222,98 @@ class _StaffServicesViewState extends State<_StaffServicesView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PriceOverrideDialog extends StatefulWidget {
+  const _PriceOverrideDialog({required this.item});
+
+  final StaffServiceItem item;
+
+  @override
+  State<_PriceOverrideDialog> createState() => _PriceOverrideDialogState();
+}
+
+class _PriceOverrideDialogState extends State<_PriceOverrideDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.item.priceOverride?.toStringAsFixed(2) ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    final raw = _controller.text.trim();
+    final parsed =
+        raw.isEmpty ? null : double.parse(raw.replaceAll(',', '.'));
+    Navigator.of(context).pop(_PriceDialogResult(price: parsed));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    return AlertDialog(
+      title: Text('Precio propio · ${item.service.name}'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Precio base del catálogo: ${Formatters.price(item.service.price)}. '
+              'Déjalo vacío para usar el precio base.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              label: 'Precio propio (opcional)',
+              controller: _controller,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+              validator: (value) {
+                final text = value?.trim() ?? '';
+                if (text.isEmpty) return null;
+                final parsed = double.tryParse(text.replaceAll(',', '.'));
+                if (parsed == null || parsed < 0) {
+                  return 'Ingresa un monto válido (≥ 0)';
+                }
+                return null;
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        if (item.priceOverride != null)
+          TextButton(
+            onPressed: () => Navigator.of(context)
+                .pop(const _PriceDialogResult(price: null)),
+            child: const Text('Usar base'),
+          ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Guardar'),
+        ),
+      ],
     );
   }
 }
