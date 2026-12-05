@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 class Brand {
   const Brand._();
 
-  static const String appName = 'Vitrina';
+  static const String appName = 'Valmer Studio';
   static const String logoAsset = 'assets/branding/valmer_logo.png';
 
   static const Color primary = Color(0xFF6D1A36); // Deep Burgundy
