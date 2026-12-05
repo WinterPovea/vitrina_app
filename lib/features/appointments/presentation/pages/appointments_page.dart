@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/async_state_view.dart';
 import '../../../../shared/widgets/responsive_center.dart';
+import '../../../reviews/presentation/widgets/review_form_sheet.dart';
 import '../../domain/entities/appointment.dart';
 import '../../domain/repositories/appointment_repository.dart';
 import '../viewmodels/appointments_view_model.dart';
@@ -153,6 +154,20 @@ class _AppointmentsViewState extends State<_AppointmentsView> {
     }
   }
 
+  Future<void> _openReview(Appointment appointment) async {
+    final created = await showReviewFormSheet(
+      context,
+      appointmentId: appointment.id,
+      specialistId: appointment.specialistId,
+    );
+    if (!mounted) return;
+    if (created == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gracias por tu reseña')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AppointmentsViewModel>();
@@ -267,6 +282,10 @@ class _AppointmentsViewState extends State<_AppointmentsView> {
                                 onCancel: vm.canCancel(item)
                                     ? () => _confirmCancel(vm, item)
                                     : null,
+                                onReview:
+                                    item.status == AppointmentStatus.completed
+                                        ? () => _openReview(item)
+                                        : null,
                               );
                             },
                           ),

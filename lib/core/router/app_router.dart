@@ -1,6 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/admin/presentation/pages/admin_account_page.dart';
+import '../../features/admin/presentation/pages/admin_appointments_page.dart';
+import '../../features/admin/presentation/pages/admin_catalog_page.dart';
+import '../../features/admin/presentation/pages/admin_shell.dart';
+import '../../features/admin/presentation/pages/admin_specialists_page.dart';
 import '../../features/appointments/presentation/pages/appointments_page.dart';
 import '../../features/appointments/presentation/pages/booking_page.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
@@ -9,27 +15,43 @@ import '../../features/auth/presentation/viewmodels/auth_view_model.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/profile/presentation/pages/session_error_page.dart';
+import '../../features/profile/presentation/pages/splash_page.dart';
+import '../../features/profile/presentation/viewmodels/session_role_view_model.dart';
 import '../../features/specialists/domain/repositories/specialist_repository.dart';
 import '../../features/specialists/presentation/pages/specialist_detail_page.dart';
 import '../../features/specialists/presentation/pages/specialists_page.dart';
 import '../../features/specialists/presentation/viewmodels/specialist_list_view_model.dart';
+import '../../features/staff/presentation/pages/staff_agenda_page.dart';
+import '../../features/staff/presentation/pages/staff_profile_page.dart';
+import '../../features/staff/presentation/pages/staff_schedule_page.dart';
+import '../../features/staff/presentation/pages/staff_services_page.dart';
+import '../../features/staff/presentation/pages/staff_shell.dart';
 import 'app_routes.dart';
+import 'role_redirect.dart';
 
-/// Router con rutas protegidas: sin sesión solo se accede a sign-in / sign-up.
-/// `refreshListenable` hace que el router reaccione al iniciar/cerrar sesión.
-GoRouter createAppRouter(AuthViewModel auth) {
+/// Router con rutas protegidas y separación de espacios por rol (`client`, `specialist`, `admin`).
+/// `refreshListenable` reacciona tanto a cambios de sesión como a la carga del rol.
+GoRouter createAppRouter(AuthViewModel auth, SessionRoleViewModel sessionRole) {
   return GoRouter(
     initialLocation: AppRoutes.home,
-    refreshListenable: auth,
-    redirect: (context, state) {
-      final loc = state.matchedLocation;
-      if (!auth.isAuthenticated && !AppRoutes.isPublic(loc)) return AppRoutes.signIn;
-      if (auth.isAuthenticated && AppRoutes.isPublic(loc)) return AppRoutes.home;
-      return null;
-    },
+    refreshListenable: Listenable.merge([auth, sessionRole]),
+    redirect: (context, state) => resolveRedirect(
+      isAuthenticated: auth.isAuthenticated,
+      roleStatus: sessionRole.status,
+      role: sessionRole.role,
+      location: state.matchedLocation,
+    ),
     routes: [
       GoRoute(path: AppRoutes.signIn, builder: (_, __) => const SignInPage()),
       GoRoute(path: AppRoutes.signUp, builder: (_, __) => const SignUpPage()),
+      GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashPage()),
+      GoRoute(
+        path: AppRoutes.sessionError,
+        builder: (_, __) => const SessionErrorPage(),
+      ),
+
+      // Espacio Cliente (intacto)
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(navigationShell: shell),
         branches: [
@@ -67,6 +89,68 @@ GoRouter createAppRouter(AuthViewModel auth) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: AppRoutes.profile, builder: (_, __) => const ProfilePage()),
+          ]),
+        ],
+      ),
+
+      // Espacio Especialista
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => StaffShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.staffHome,
+              builder: (_, __) => const StaffAgendaPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.staffServices,
+              builder: (_, __) => const StaffServicesPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.staffSchedule,
+              builder: (_, __) => const StaffSchedulePage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.staffProfile,
+              builder: (_, __) => const StaffProfilePage(),
+            ),
+          ]),
+        ],
+      ),
+
+      // Espacio Admin
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AdminShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.adminHome,
+              builder: (_, __) => const AdminSpecialistsPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.adminServices,
+              builder: (_, __) => const AdminCatalogPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.adminAppointments,
+              builder: (_, __) => const AdminAppointmentsPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.adminAccount,
+              builder: (_, __) => const AdminAccountPage(),
+            ),
           ]),
         ],
       ),

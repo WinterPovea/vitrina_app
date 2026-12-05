@@ -7,8 +7,12 @@ import 'package:vitrina_app/core/router/app_routes.dart';
 import 'package:vitrina_app/features/appointments/domain/entities/appointment.dart';
 import 'package:vitrina_app/features/appointments/domain/repositories/appointment_repository.dart';
 import 'package:vitrina_app/features/appointments/presentation/pages/appointments_page.dart';
+import 'package:vitrina_app/features/reviews/domain/entities/review.dart';
+import 'package:vitrina_app/features/reviews/domain/repositories/review_repository.dart';
 
 class MockAppointmentRepository extends Mock implements AppointmentRepository {}
+
+class MockReviewRepository extends Mock implements ReviewRepository {}
 
 void main() {
   late MockAppointmentRepository repo;
@@ -172,5 +176,63 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Valoración inicial'), findsOneWidget);
+  });
+
+  testWidgets('turno completado en Historial permite abrir reseña y muestra confirmación',
+      (tester) async {
+    final reviewRepo = MockReviewRepository();
+    when(() => repo.getMyAppointments()).thenAnswer(
+      (_) async => [futureAppointment(status: AppointmentStatus.completed)],
+    );
+    when(
+      () => reviewRepo.create(
+        appointmentId: 'appt-1',
+        specialistId: 'spec-1',
+        rating: 5,
+        comment: any(named: 'comment'),
+      ),
+    ).thenAnswer(
+      (_) async => Review(
+        id: 'rev-1',
+        specialistId: 'spec-1',
+        rating: 5,
+        createdAt: DateTime(2026, 6, 10),
+        authorName: 'Cliente',
+      ),
+    );
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<AppointmentRepository>.value(value: repo),
+          Provider<ReviewRepository>.value(value: reviewRepo),
+        ],
+        child: const MaterialApp(home: AppointmentsPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dejar reseña'), findsOneWidget);
+
+    await tester.tap(find.text('Dejar reseña'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('5 estrellas'));
+    await tester.pump();
+    await tester.tap(find.text('Enviar reseña'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gracias por tu reseña'), findsOneWidget);
+    verify(
+      () => reviewRepo.create(
+        appointmentId: 'appt-1',
+        specialistId: 'spec-1',
+        rating: 5,
+        comment: any(named: 'comment'),
+      ),
+    ).called(1);
   });
 }

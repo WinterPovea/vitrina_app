@@ -9,7 +9,8 @@ Integrante 1 ejecutó la base e infraestructura (**T0**). Los Integrantes 2–5 
 | T3+T4 | **Perfil de especialista + Reseñas** | Integrante 3 | `feature/specialist-profile-reviews` | `specialist_detail_page.dart`, `reviews/presentation/**` | 1, 3, 5 |
 | T5 | **Reservar turno** (transacción) | Integrante 4 | `feature/booking` | `booking_page.dart` + VM/widgets `booking_*` | 1, 3, 5 |
 | T6+T7 | **Mis turnos + QA** (pruebas mocktail, accesibilidad, diseño adaptable, auditoría) | Integrante 5 | `feature/my-appointments-qa` | `appointments_page.dart` + VM/widgets, `test/**` transversal | 1, 3, 5 + bonus (+1.0) |
-| T8 | Documento Word | Todos | — | cada quien redacta `docs/modules/<modulo>.md`; Integrante 1 consolida | 6 |
+| T9 | **Roles Especialista y Admin** (enrutamiento por rol, agenda/servicios/horario/perfil, gestión admin y cierre de reseñas) | Integrante 1 | `feature/specialists-and-admin` | `features/{profile,staff,admin}/**`, `core/router/{app_router,app_routes,role_redirect}.dart`, `supabase/migrations/0002_staff_roles.sql`, `docs/MODULES/staff-admin.md` | 1, 2, 3, 4, 5 + bonus |
+| T8 | Documento Word | Todos | — | cada quien redacta `docs/MODULES/<modulo>.md`; Integrante 1 consolida | 6 |
 
 ## Orden de integración a `main`
 1. Integrante 2 → 2. Integrante 3 → 3. Integrante 4 → 4. Integrante 5 (último: audita e integra el formulario de reseñas). Las ramas 2–4 son independientes entre sí; el orden solo evita rebases innecesarios.
